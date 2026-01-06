@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Debate Hub - 完整辩论平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入腾讯云开发 SDK -->
+    <script src="https://res.wx.qq.com/open/js/cloudbase/1.1.0/cloud.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#FF7D00',
+                        success: '#00B42A',
+                        danger: '#F53F3F',
+                        warning: '#FF9A2E'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-content.active { display: block; }
+        .tab-content { display: none; }
+        .toast-show { opacity: 1; transform: translate-y-0; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="#" class="flex items-center space-x-2">
+                        <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+                            <i class="fa fa-balance-scale text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold text-primary">Global Debate Hub</span>
+                    </a>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8">
+                    <button class="nav-tab text-primary font-medium border-b-2 border-primary py-5" data-tab="home">首页</button>
+                    <button class="nav-tab text-gray-700 hover:text-primary font-medium py-5 hover:border-b-2 hover:border-primary transition-all" data-tab="resources">资源库</button>
+                    <button class="nav-tab text-gray-700 hover:text-primary font-medium py-5 hover:border-b-2 hover:border-primary transition-all" data-tab="upload">上传资源</button>
+                    <button class="nav-tab text-gray-700 hover:text-primary font-medium py-5 hover:border-b-2 hover:border-primary transition-all" data-tab="timer">辩论计时器</button>
+                </nav>
+                
+                <div class="flex items-center space-x-4">
+                    <div id="userMenu" class="flex items-center gap-3 hidden">
+                        <span id="usernameDisplay" class="text-gray-700"></span>
+                        <img src="https://picsum.photos/id/1005/100/100" alt="用户头像" class="w-8 h-8 rounded-full" id="navAvatar">
+                        <button id="logoutBtn" class="text-gray-500 hover:text-primary">
+                            <i class="fa fa-sign-out"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="authButtons" class="flex items-center space-x-3">
+                        <button id="loginBtn" class="px-4 py-2 text-primary border border-primary rounded-full hover:bg-primary/5">登录</button>
+                        <button id="registerBtn" class="px-4 py-2 bg-primary text-white rounded-full hover:bg-primary/90">注册</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 - 标签页容器 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 1. 首页标签 -->
+        <div class="tab-content active" id="home-tab">
+            <div class="bg-gradient-to-r from-primary/90 to-primary text-white rounded-2xl p-8 md:p-12 mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4">欢迎来到辩论资源共享平台</h1>
+                <p class="text-white/90 mb-6 max-w-2xl">连接全球辩论爱好者，共享优质辩论资源，提升辩论技巧，参与精彩辩论赛事</p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="px-6 py-3 bg-white text-primary font-semibold rounded-lg hover:bg-gray-100 transition-all nav-tab" data-tab="resources">
+                        浏览资源库
+                    </button>
+                    <button class="px-6 py-3 bg-white/20 text-white font-semibold rounded-lg hover:bg-white/30 transition-all nav-tab" data-tab="timer">
+                        使用辩论计时器
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+                        <i class="fa fa-book text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">丰富资源库</h3>
+                    <p class="text-gray-600">海量辩论教程、赛事视频、辩题分析、技巧策略等资源供你学习</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center mb-4">
+                        <i class="fa fa-clock-o text-secondary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">专业计时器</h3>
+                    <p class="text-gray-600">辩论专用计时器，支持倒计时和正计时，精准控制发言时间</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-lg bg-success/10 flex items-center justify-center mb-4">
+                        <i class="fa fa-upload text-success text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">资源共享</h3>
+                    <p class="text-gray-600">上传你的优质辩论资源，与全球辩论爱好者共同交流进步</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-6">热门资源推荐</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="featuredResources">
+                    <!-- 热门资源将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 资源库标签 -->
+        <div class="tab-content hidden" id="resources-tab">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="text-gray-700 font-medium">资源库</span>
+            </div>
+            
+            <h1 class="text-3xl font-bold mb-6">辩论资源库</h1>
+            
+            <!-- 搜索和筛选区 -->
+            <div class="bg-white p-6 rounded-xl shadow-sm mb-8">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <input type="text" id="resourceSearch" placeholder="搜索资源标题、描述..." class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                        <i class="fa fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                            <option value="">所有分类</option>
+                            <option value="tutorial">辩论教程</option>
+                            <option value="video">赛事视频</option>
+                            <option value="analysis">辩题分析</option>
+                            <option value="strategy">技巧策略</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 资源列表 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="resourcesList">
+                <!-- 资源列表将通过JS动态生成 -->
+            </div>
+            
+            <!-- 资源详情模态框 -->
+            <div id="resourceDetailModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+                <div class="bg-white rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto m-4">
+                    <div class="relative h-64 md:h-80">
+                        <img src="" alt="" class="w-full h-full object-cover" id="modalResourceImage">
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-primary/90 text-white text-xs rounded-full" id="modalResourceCategory">
+                            辩论教程
+                        </div>
+                        <button id="closeModalBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-6 md:p-8">
+                        <h1 class="text-2xl md:text-3xl font-bold mb-4" id="modalResourceTitle">资源标题</h1>
+                        
+                        <div class="flex flex-wrap items-center gap-4 mb-6 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <img src="https://picsum.photos/id/1005/100/100" alt="上传者头像" class="w-6 h-6 rounded-full">
+                                <span id="modalResourceUploader">上传者</span>
+                            </div>
+                            <span><i class="fa fa-clock-o mr-1"></i> <span id="modalResourceTime">上传时间</span></span>
+                            <span><i class="fa fa-download mr-1"></i> <span id="modalResourceDownloads">0</span> 下载</span>
+                            <span><i class="fa fa-eye mr-1"></i> <span id="modalResourceViews">0</span> 浏览</span>
+                        </div>
+                        
+                        <div class="border-t border-b border-gray-100 py-6 mb-6">
+                            <h2 class="text-xl font-semibold mb-4">资源描述</h2>
+                            <p class="text-gray-700 leading-relaxed" id="modalResourceDescription">
+                                资源描述内容将在这里显示...
+                            </p>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <button id="modalDownloadBtn" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all flex items-center gap-2">
+                                <i class="fa fa-download"></i> 下载资源
+                            </button>
+                            <span class="text-gray-500 text-sm"><i class="fa fa-file-text-o mr-1"></i> <span id="modalResourceFileName">文件名</span></span>
+                            <span class="text-gray-500 text-sm"><i class="fa fa-hdd-o mr-1"></i> <span id="modalResourceFileSize">文件大小</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 上传资源标签 -->
+        <div class="tab-content hidden" id="upload-tab">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="text-gray-700 font-medium">上传资源</span>
+            </div>
+            
+            <h1 class="text-3xl font-bold mb-6">上传新资源</h1>
+            
+            <!-- 未登录提示 -->
+            <div id="uploadNotLoggedIn" class="bg-white rounded-xl shadow-sm p-8 max-w-3xl mx-auto">
+                <div class="text-center">
+                    <i class="fa fa-exclamation-circle text-4xl text-yellow-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">请先登录</h3>
+                    <p class="text-gray-600 mb-6">登录后才能上传资源，登录后您的资源将保存在个人中心</p>
+                    <button class="px-6 py-2 bg-primary text-white rounded-full hover:bg-primary/90 transition-all" id="uploadLoginBtn">
+                        立即登录
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 上传表单 -->
+            <div id="uploadFormContainer" class="bg-white rounded-xl shadow-sm p-6 max-w-3xl mx-auto hidden">
+                <form id="uploadForm">
+                    <div class="mb-6">
+                        <label for="resourceTitle" class="block text-gray-700 font-medium mb-2">资源标题 <span class="text-red-500">*</span></label>
+                        <input type="text" id="resourceTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请输入资源标题" required>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label for="resourceCategory" class="block text-gray-700 font-medium mb-2">资源分类 <span class="text-red-500">*</span></label>
+                        <select id="resourceCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+                            <option value="">请选择分类</option>
+                            <option value="tutorial">辩论教程</option>
+                            <option value="video">赛事视频</option>
+                            <option value="analysis">辩题分析</option>
+                            <option value="strategy">技巧策略</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label for="resourceDescription" class="block text-gray-700 font-medium mb-2">资源描述</label>
+                        <textarea id="resourceDescription" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请简要描述资源内容和特点"></textarea>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">上传文件 <span class="text-red-500">*</span></label>
+                        <div id="fileUploadArea" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-all">
+                            <i class="fa fa-cloud-upload text-4xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-600 mb-2">点击或拖拽文件到此处上传</p>
+                            <p class="text-gray-400 text-sm">支持 PDF, DOC, DOCX, MP4 等格式，最大50MB</p>
+                            <input type="file" id="fileInput" class="hidden" required>
+                        </div>
+                        <div id="filePreview" class="mt-4 hidden">
+                            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                                <i class="fa fa-file-text-o text-primary text-xl"></i>
+                                <div class="flex-1">
+                                    <p id="fileName" class="font-medium text-gray-800"></p>
+                                    <p id="fileSize" class="text-xs text-gray-500"></p>
+                                </div>
+                                <button type="button" id="removeFile" class="text-gray-400 hover:text-red-500">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="termsAgreement" class="w-4 h-4 text-primary" required>
+                            <span class="text-gray-700 text-sm">我确认此资源为本人原创或已获得授权，不侵犯任何第三方权益</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="w-full py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all">
+                        提交上传
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4. 辩论计时器标签 -->
+        <div class="tab-content hidden" id="timer-tab">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="text-gray-700 font-medium">辩论计时器</span>
+            </div>
+            
+            <div class="max-w-md w-full bg-white rounded-2xl shadow-lg overflow-hidden mx-auto">
+                <!-- 标题区域 -->
+                <div class="bg-primary text-white p-6 text-center">
+                    <h1 class="text-2xl font-bold">辩论计时器</h1>
+                    <p class="text-white/80 mt-1">精确控制辩论时间</p>
+                </div>
+                
+                <!-- 计时器显示区域 -->
+                <div class="p-8">
+                    <div class="text-center mb-8">
+                        <div id="timer-display" class="text-6xl font-bold text-gray-800">00:05:00</div>
+                        <div id="timer-status" class="text-gray-500 mt-2">准备就绪</div>
+                    </div>
+                    
+                    <!-- 时间设置区域 -->
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        <div class="text-center">
+                            <label for="hours" class="block text-sm text-gray-600 mb-1">小时</label>
+                            <input type="number" id="hours" min="0" max="23" value="0" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-primary focus:border-primary">
+                        </div>
+                        <div class="text-center">
+                            <label for="minutes" class="block text-sm text-gray-600 mb-1">分钟</label>
+                            <input type="number" id="minutes" min="0" max="59" value="5" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-primary focus:border-primary">
+                        </div>
+                        <div class="text-center">
+                            <label for="seconds" class="block text-sm text-gray-600 mb-1">秒钟</label>
+                            <input type="number" id="seconds" min="0" max="59" value="0" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-primary focus:border-primary">
+                        </div>
+                    </div>
+                    
+                    <!-- 计时器模式切换 -->
+                    <div class="flex justify-center gap-4 mb-8">
+                        <button id="countdown-mode" class="px-4 py-2 bg-primary text-white rounded-full text-sm font-medium">
+                            倒计时模式
+                        </button>
+                        <button id="stopwatch-mode" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-300">
+                            正计时模式
+                        </button>
+                    </div>
+                    
+                    <!-- 控制按钮区域 -->
+                    <div class="flex justify-center gap-4">
+                        <button id="start-btn" class="px-6 py-3 bg-success text-white rounded-lg hover:bg-success/90 transition-all flex items-center gap-2">
+                            <i class="fa fa-play"></i> 开始
+                        </button>
+                        <button id="pause-btn" class="px-6 py-3 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-all flex items-center gap-2 hidden">
+                            <i class="fa fa-pause"></i> 暂停
+                        </button>
+                        <button id="reset-btn" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all flex items-center gap-2">
+                            <i class="fa fa-refresh"></i> 重置
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 预设时间区域 -->
+                <div class="bg-gray-50 p-6 border-t border-gray-100">
+                    <h3 class="text-gray-700 font-medium mb-4">常用预设</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="preset-time px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-gray-300" data-minutes="1">1分钟</button>
+                        <button class="preset-time px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-gray-300" data-minutes="3">3分钟</button>
+                        <button class="preset-time px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-gray-300" data-minutes="5">5分钟</button>
+                        <button class="preset-time px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-gray-300" data-minutes="7">7分钟</button>
+                        <button class="preset-time px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-gray-300" data-minutes="10">10分钟</button>
+                        <button class="preset-time px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm hover:bg-gray-300" data-minutes="15">15分钟</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 登录/注册模态框 -->
+        <div id="authModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+            <div class="bg-white rounded-xl shadow-lg max-w-md w-full m-4">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold" id="authModalTitle">用户登录</h2>
+                        <button id="closeAuthModal" class="text-gray-400 hover:text-gray-600">
+                            <i class="fa fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- 登录表单 -->
+                    <div id="authLoginForm">
+                        <div class="mb-6">
+                            <label for="loginUsername" class="block text-gray-700 font-medium mb-2">用户名</label>
+                            <input type="text" id="loginUsername" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请输入用户名" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="loginPassword" class="block text-gray-700 font-medium mb-2">密码</label>
+                            <input type="password" id="loginPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请输入密码" required>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-6">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" class="w-4 h-4 text-primary">
+                                <span class="text-gray-600 text-sm">记住我</span>
+                            </label>
+                            <a href="#" class="text-primary hover:text-primary/80 text-sm">忘记密码？</a>
+                        </div>
+                        
+                        <button type="button" id="doLoginBtn" class="w-full py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all mb-4">
+                            登录
+                        </button>
+                        
+                        <div class="text-center text-gray-600 text-sm">
+                            还没有账号？ <a href="#" class="text-primary hover:text-primary/80" id="switchToRegister">立即注册</a>
+                        </div>
+                    </div>
+                    
+                    <!-- 注册表单 -->
+                    <div id="authRegisterForm" class="hidden">
+                        <div class="mb-6">
+                            <label for="registerUsername" class="block text-gray-700 font-medium mb-2">用户名</label>
+                            <input type="text" id="registerUsername" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请设置用户名" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="registerPassword" class="block text-gray-700 font-medium mb-2">密码</label>
+                            <input type="password" id="registerPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请设置密码（至少6位）" required minlength="6">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="registerConfirmPassword" class="block text-gray-700 font-medium mb-2">确认密码</label>
+                            <input type="password" id="registerConfirmPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="请再次输入密码" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="flex items-start gap-2">
+                                <input type="checkbox" class="w-4 h-4 text-primary mt-1" required>
+                                <span class="text-gray-600 text-sm">我已阅读并同意服务条款和隐私政策</span>
+                            </label>
+                        </div>
+                        
+                        <button type="button" id="doRegisterBtn" class="w-full py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all mb-4">
+                            注册
+                        </button>
+                        
+                        <div class="text-center text-gray-600 text-sm">
+                            已有账号？ <a href="#" class="text-primary hover:text-primary/80" id="switchToLogin">立即登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white pt-16 pb-8 mt-16">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
+                            <i class="fa fa-balance-scale text-primary text-xl"></i>
+                        </div>
+                        <span class="text-xl font-bold">Global Debate Hub</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        连接全球辩论爱好者的知识共享平台，致力于推动辩论文化的发展和交流。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0">
+                        © 2025 Global Debate Hub. 保留所有权利。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 消息提示框 -->
+    <div id="toast" class="fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50">
+        <i id="toastIcon" class="fa fa-check-circle text-xl"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- 提示音元素 -->
+    <audio id="warning-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3" type="audio/mpeg">
+    
+    <audio id="complete-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" type="audio/mpeg">
+    
+
+    <script>
+        // 全局变量
+        let currentResource = null;
+        let timerInterval = null;
+        let totalSeconds = 300; // 默认5分钟
+        let remainingSeconds = totalSeconds;
+        let isTimerRunning = false;
+        let timerMode = 'countdown'; // 默认为倒计时模式
+        let isCloudReady = false;
+        
+        // 云开发相关变量
+        let app = null;
+        let db = null;
+        let storage = null;
+
+        // 初始化云开发
+        async function initCloudBase() {
+            try {
+                // 初始化云开发环境
+                app = cloud.init({
+                    env: 'cloud1-4gtl3mz8f4e39b0a',
+                    credentials: {
+                        anonymous: true
+                    }
+                });
+                
+                db = cloud.database();
+                storage = cloud.storage();
+                isCloudReady = true;
+                console.log('云开发初始化成功');
+                return true;
+            } catch (error) {
+                console.error('云开发初始化失败:', error);
+                showToast('云服务连接失败，使用本地存储模式', 'warning');
+                isCloudReady = false;
+                return false;
+            }
+        }
+
+        // 显示提示框
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            
+            // 设置提示框样式
+            if (type === 'success') {
+                toast.className = 'fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transform translate-y-0 opacity-100 transition-all duration-300 flex items-center gap-3 z-50 bg-success/10 text-success';
+                toastIcon.className = 'fa fa-check-circle text-xl';
+            } else if (type === 'warning') {
+                toast.className = 'fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transform translate-y-0 opacity-100 transition-all duration-300 flex items-center gap-3 z-50 bg-warning/10 text-warning';
+                toastIcon.className = 'fa fa-exclamation-triangle text-xl';
+            } else if (type === 'error') {
+                toast.className = 'fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transform translate-y-0 opacity-100 transition-all duration-300 flex items-center gap-3 z-50 bg-danger/10 text-danger';
+                toastIcon.className = 'fa fa-times-circle text-xl';
+            }
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                toast.className = 'fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50';
+            }, 3000);
+        }
+
+        // 格式化时间 秒 -> 时:分:秒
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+            const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+            const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            display.textContent = formatTime(remainingSeconds);
+        }
+
+        // 标签页切换函数
+        function switchTab(tabId) {
+            // 隐藏所有标签页
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // 显示目标标签页
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+            // 更新导航栏样式
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                btn.classList.add('text-gray-700');
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('text-primary', 'border-b-2', 'border-primary');
+                    btn.classList.remove('text-gray-700');
+                }
+            });
+        }
+
+        // 初始化本地存储数据
+        function initLocalStorage() {
+            if (!localStorage.getItem('resources')) {
+                const sampleResources = [
+                    {
+                        id: 'res_1',
+                        title: '辩论入门：从逻辑到表达',
+                        category: 'tutorial',
+                        description: '适合新手的辩论基础教程，涵盖逻辑构建、论点表达、反驳技巧等核心内容。',
+                        fileName: '辩论入门教程.pdf',
+                        fileSize: 2048000,
+                        uploader: '张明',
+                        uploadTime: '2025-01-15',
+                        downloadCount: 1200,
+                        viewCount: 3500
+                    },
+                    {
+                        id: 'res_2',
+                        title: '2024世界大学生辩论赛决赛',
+                        category: 'video',
+                        description: '哈佛大学与牛津大学的巅峰对决，辩题：人工智能的发展是否应受到严格限制。',
+                        fileName: '2024辩论赛决赛.mp4',
+                        fileSize: 45670000,
+                        uploader: '国际辩论联盟',
+                        uploadTime: '2025-02-20',
+                        downloadCount: 5800,
+                        viewCount: 12300
+                    }
+                ];
+                localStorage.setItem('resources', JSON.stringify(sampleResources));
+            }
+            if (!localStorage.getItem('users')) {
+                localStorage.setItem('users', JSON.stringify([]));
+            }
+        }
+
+        // 加载资源列表
+        async function loadResourcesList() {
+            let resources = [];
+            const resourcesList = document.getElementById('resourcesList');
+            resourcesList.innerHTML = '';
+
+            if (isCloudReady) {
+                try {
+                    const res = await db.collection('resources').get();
+                    resources = res.data;
+                } catch (error) {
+                    console.error('云数据库获取资源失败:', error);
+                    resources = JSON.parse(localStorage.getItem('resources') || '[]');
+                }
+            } else {
+                resources = JSON.parse(localStorage.getItem('resources') || '[]');
+            }
+
+            // 渲染资源列表
+            resources.forEach(resource => {
+                const fileSize = (resource.fileSize / 1024 / 1024).toFixed(2) + 'MB';
+                const categoryText = {
+                    'tutorial': '辩论教程',
+                    'video': '赛事视频',
+                    'analysis': '辩题分析',
+                    'strategy': '技巧策略'
+                }[resource.category] || '其他';
+                
+                const resourceCard = `
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all">
+                        <div class="h-48 bg-gray-100 flex items-center justify-center">
+                            <i class="fa fa-file-text-o text-5xl text-primary/50"></i>
+                        </div>
+                        <div class="p-5">
+                            <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">${categoryText}</span>
+                            <h3 class="text-lg font-bold mt-3 mb-2">${resource.title}</h3>
+                            <p class="text-gray-600 text-sm mb-4 line-clamp-2">${resource.description}</p>
+                            <div class="flex justify-between items-center text-sm text-gray-500">
+                                <span>${resource.uploader}</span>
+                                <span>${fileSize}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                resourcesList.innerHTML += resourceCard;
+            });
+
+            // 加载热门资源
+            document.getElementById('featuredResources').innerHTML = resourcesList.innerHTML;
+        }
+
+        // 检查登录状态
+        async function checkLoginStatus() {
+            const userMenu = document.getElementById('userMenu');
+            const authButtons = document.getElementById('authButtons');
+            const uploadFormContainer = document.getElementById('uploadFormContainer');
+            const uploadNotLoggedIn = document.getElementById('uploadNotLoggedIn');
+            
+            const loggedUser = localStorage.getItem('loggedUser');
+            if (loggedUser) {
+                userMenu.classList.remove('hidden');
+                authButtons.classList.add('hidden');
+                uploadFormContainer.classList.remove('hidden');
+                uploadNotLoggedIn.classList.add('hidden');
+                document.getElementById('usernameDisplay').textContent = loggedUser;
+            } else {
+                userMenu.classList.add('hidden');
+                authButtons.classList.remove('hidden');
+                uploadFormContainer.classList.add('hidden');
+                uploadNotLoggedIn.classList.remove('hidden');
+            }
+        }
+
+        // 绑定所有事件
+        function bindEvents() {
+            // 1. 标签页切换事件
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchTab(btn.dataset.tab);
+                });
+            });
+
+            // 2. 登录/注册弹窗事件
+            const authModal = document.getElementById('authModal');
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const closeAuthModal = document.getElementById('closeAuthModal');
+            const switchToRegister = document.getElementById('switchToRegister');
+            const switchToLogin = document.getElementById('switchToLogin');
+            const authLoginForm = document.getElementById('authLoginForm');
+            const authRegisterForm = document.getElementById('authRegisterForm');
+            const authModalTitle = document.getElementById('authModalTitle');
+            const uploadLoginBtn = document.getElementById('uploadLoginBtn');
+
+            // 打开登录弹窗
+            function openLoginModal() {
+                authModal.classList.remove('hidden');
+                authLoginForm.classList.remove('hidden');
+                authRegisterForm.classList.add('hidden');
+                authModalTitle.textContent = '用户登录';
+            }
+
+            loginBtn.addEventListener('click', openLoginModal);
+            uploadLoginBtn.addEventListener('click', openLoginModal);
+
+            // 打开注册弹窗
+            registerBtn.addEventListener('click', () => {
+                authModal.classList.remove('hidden');
+                authLoginForm.classList.add('hidden');
+                authRegisterForm.classList.remove('hidden');
+                authModalTitle.textContent = '用户注册';
+            });
+
+            // 关闭弹窗
+            closeAuthModal.addEventListener('click', () => {
+                authModal.classList.add('hidden');
+            });
+
+            // 切换登录/注册
+            switchToRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                authLoginForm.classList.add('hidden');
+                authRegisterForm.classList.remove('hidden');
+                authModalTitle.textContent = '用户注册';
+            });
+
+            switchToLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                authLoginForm.classList.remove('hidden');
+                authRegisterForm.classList.add('hidden');
+                authModalTitle.textContent = '用户登录';
+            });
+
+            // 点击弹窗外部关闭
+            window.addEventListener('click', (e) => {
+                if (e.target === authModal) {
+                    authModal.classList.add('hidden');
+                }
+            });
+
+            // 3. 登录按钮事件
+            document.getElementById('doLoginBtn').addEventListener('click', () => {
+                const username = document.getElementById('loginUsername').value;
+                const password = document.getElementById('loginPassword').value;
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    localStorage.setItem('loggedUser', username);
+                    authModal.classList.add('hidden');
+                    checkLoginStatus();
+                    showToast('登录成功');
+                } else {
+                    showToast('用户名或密码错误', 'error');
+                }
+            });
+
+            // 4. 注册按钮事件
+            document.getElementById('doRegisterBtn').addEventListener('click', () => {
+                const username = document.getElementById('registerUsername').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPwd = document.getElementById('registerConfirmPassword').value;
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+                if (password !== confirmPwd) {
+                    showToast('两次输入的密码不一致', 'error');
+                    return;
+                }
+
+                if (users.some(u => u.username === username)) {
+                    showToast('用户名已存在', 'error');
+                    return;
+                }
+
+                users.push({ username, password });
+                localStorage.setItem('users', JSON.stringify(users));
+                authModal.classList.add('hidden');
+                showToast('注册成功，请登录');
+            });
+
+            // 5. 登出按钮事件
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('loggedUser');
+                checkLoginStatus();
+                showToast('已成功登出');
+            });
+
+            // 6. 计时器相关事件
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const countdownModeBtn = document.getElementById('countdown-mode');
+            const stopwatchModeBtn = document.getElementById('stopwatch-mode');
+            const hoursInput = document.getElementById('hours');
+            const minutesInput = document.getElementById('minutes');
+            const secondsInput = document.getElementById('seconds');
+            const timerStatus = document.getElementById('timer-status');
+
+            // 模式切换
+            countdownModeBtn.addEventListener('click', () => {
+                timerMode = 'countdown';
+                countdownModeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+                countdownModeBtn.classList.add('bg-primary', 'text-white');
+                stopwatchModeBtn.classList.remove('bg-primary', 'text-white');
+                stopwatchModeBtn.classList.add('bg-gray-200', 'text-gray-700');
+                resetTimer();
+            });
+
+            stopwatchModeBtn.addEventListener('click', () => {
+                timerMode = 'stopwatch';
+                stopwatchModeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+                stopwatchModeBtn.classList.add('bg-primary', 'text-white');
+                countdownModeBtn.classList.remove('bg-primary', 'text-white');
+                countdownModeBtn.classList.add('bg-gray-200', 'text-gray-700');
+                resetTimer();
+            });
+
+            // 开始计时
+            startBtn.addEventListener('click', () => {
+                if (isTimerRunning) return;
+
+                isTimerRunning = true;
+                startBtn.classList.add('hidden');
+                pauseBtn.classList.remove('hidden');
+                timerStatus.textContent = '计时中...';
+
+                // 禁用时间输入
+                hoursInput.disabled = true;
+                minutesInput.disabled = true;
+                secondsInput.disabled = true;
+
+                timerInterval = setInterval(() => {
+                    if (timerMode === 'countdown') {
+                        remainingSeconds--;
+                        if (remainingSeconds <= 0) {
+                            clearInterval(timerInterval);
+                            document.getElementById('complete-sound').play();
+                            timerStatus.textContent = '计时结束';
+                            resetTimer();
+                            return;
+                        } else if (remainingSeconds <= 10) {
+                            document.getElementById('warning-sound').play();
+                            timerStatus.textContent = '即将结束!';
+                        }
+                    } else {
+                        remainingSeconds++;
+                        timerStatus.textContent = '计时中...';
+                    }
+                    updateTimerDisplay();
+                }, 1000);
+            });
+
+            // 暂停计时
+            pauseBtn.addEventListener('click', () => {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                startBtn.classList.remove('hidden');
+                pauseBtn.classList.add('hidden');
+                timerStatus.textContent = '已暂停';
+            });
+
+            // 重置计时器
+            function resetTimer() {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                startBtn.classList.remove('hidden');
+                pauseBtn.classList.add('hidden');
+                
+                // 启用时间输入
+                hoursInput.disabled = false;
+                minutesInput.disabled = false;
+                secondsInput.disabled = false;
+
+                if (timerMode === 'countdown') {
+                    totalSeconds = parseInt(hoursInput.value) * 3600 + parseInt(minutesInput.value) * 60 + parseInt(secondsInput.value);
+                    remainingSeconds = totalSeconds;
+                    timerStatus.textContent = '准备就绪';
+                } else {
+                    remainingSeconds = 0;
+                    timerStatus.textContent = '准备就绪';
+                }
+                updateTimerDisplay();
+            }
+
+            resetBtn.addEventListener('click', resetTimer);
+
+            // 预设时间按钮
+            document.querySelectorAll('.preset-time').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const minutes = parseInt(btn.dataset.minutes);
+                    minutesInput.value = minutes;
+                    hoursInput.value = 0;
+                    secondsInput.value = 0;
+                    resetTimer();
+                });
+            });
+
+            // 时间输入框变化时更新
+            [hoursInput, minutesInput, secondsInput].forEach(input => {
+                input.addEventListener('change', resetTimer);
+            });
+
+            // 7. 文件上传相关事件
+            const fileInput = document.getElementById('fileInput');
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const filePreview = document.getElementById('filePreview');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const removeFile = document.getElementById('removeFile');
+
+            // 点击上传区域触发文件选择
+            fileUploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // 拖拽上传
+            fileUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.add('border-primary');
+            });
+
+            fileUploadArea.addEventListener('dragleave', () => {
+                fileUploadArea.classList.remove('border-primary');
+            });
+
+            fileUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.remove('border-primary');
+                if (e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect();
+                }
+            });
+
+            // 文件选择后预览
+            fileInput.addEventListener('change', handleFileSelect);
+
+            function handleFileSelect() {
+                if (fileInput.files.length === 0) return;
+                
+                const file = fileInput.files[0];
+                fileName.textContent = file.name;
+                fileSize.textContent = (file.size / 1024 / 1024).toFixed(2) + 'MB';
+                filePreview.classList.remove('hidden');
+            }
+
+            // 移除文件
+            removeFile.addEventListener('click', () => {
+                fileInput.value = '';
+                filePreview.classList.add('hidden');
+            });
+
+            // 8. 上传表单提交事件
+            document.getElementById('uploadForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                showToast('资源上传中...', 'warning');
+                
+                // 模拟上传延迟
+                setTimeout(() => {
+                    showToast('资源上传成功');
+                    e.target.reset();
+                    filePreview.classList.add('hidden');
+                    loadResourcesList();
+                }, 1500);
+            });
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 初始化本地存储
+            initLocalStorage();
+            // 初始化云开发
+            await initCloudBase();
+            // 检查登录状态
+            await checkLoginStatus();
+            // 加载资源列表
+            await loadResourcesList();
+            // 绑定所有事件
+            bindEvents();
+            // 初始化计时器显示
+            updateTimerDisplay();
+        });
+    </script>
+</body>
+</html>
